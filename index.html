@@ -786,7 +786,7 @@
   <canvas id="fx-canvas"></canvas>
 
   <div class="top-bar">
-    <button class="pill-btn" id="install-pwa-btn" aria-label="Install App" style="display:none;">📲 Install App</button>
+    <button class="pill-btn" id="install-pwa-btn" aria-label="Install App">📲 Install App</button>
     <button class="pill-btn" id="toggle-snow" aria-label="Toggle Snowfall">❄️ Snow: ON</button>
     <button class="pill-btn" id="burst-confetti" aria-label="Celebrate">🎉 Celebrate</button>
   </div>
@@ -1274,11 +1274,14 @@
     const installPwaBtn = document.getElementById('install-pwa-btn');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
+    if (installPwaBtn && isStandalone) {
+      installPwaBtn.style.display = 'none';
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       if (isStandalone) return;
       deferredInstallPrompt = e;
-      if (installPwaBtn) installPwaBtn.style.display = 'inline-flex';
     });
 
     window.addEventListener('appinstalled', () => {
@@ -1288,13 +1291,14 @@
 
     if (installPwaBtn) {
       installPwaBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installPwaBtn.style.display = 'none';
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installPwaBtn.style.display = 'none';
+          }
+          deferredInstallPrompt = null;
         }
-        deferredInstallPrompt = null;
       });
     }
     // --- Snowfall & Confetti Engine ---
