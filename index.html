@@ -786,7 +786,7 @@
   <canvas id="fx-canvas"></canvas>
 
   <div class="top-bar">
-    <button class="pill-btn" id="install-pwa-btn" aria-label="Install App">📲 Install App</button>
+    <button class="pill-btn" id="install-pwa-btn" aria-label="Install App" style="display:none;">📲 Install App</button>
     <button class="pill-btn" id="toggle-snow" aria-label="Toggle Snowfall">❄️ Snow: ON</button>
     <button class="pill-btn" id="burst-confetti" aria-label="Celebrate">🎉 Celebrate</button>
   </div>
@@ -1272,19 +1272,29 @@
     }
     let deferredInstallPrompt = null;
     const installPwaBtn = document.getElementById('install-pwa-btn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
+      if (isStandalone) return;
       deferredInstallPrompt = e;
+      if (installPwaBtn) installPwaBtn.style.display = 'inline-flex';
     });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installPwaBtn) installPwaBtn.style.display = 'none';
+    });
+
     if (installPwaBtn) {
       installPwaBtn.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-        } else {
-          alert('To install as an app:\n• Desktop (Chrome/Edge): Click the Install icon in the address bar.\n• iPhone/iPad (Safari): Tap Share → "Add to Home Screen".\n• Android (Chrome): Tap ⋮ Menu → "Install App".');
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installPwaBtn.style.display = 'none';
         }
+        deferredInstallPrompt = null;
       });
     }
     // --- Snowfall & Confetti Engine ---
