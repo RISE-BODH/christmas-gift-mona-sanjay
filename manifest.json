@@ -1,0 +1,24 @@
+{
+  "name": "Christmas Gift — Mona Aunty & Sanjay Uncle",
+  "short_name": "Mona & Sanjay Gift",
+  "description": "A special coded Christmas & Gratitude tribute built by Rachit Rathor (DLR Tech Studio .Inc).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://rise-bodh.vercel.app/apple-touch-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://rise-bodh.vercel.app/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
